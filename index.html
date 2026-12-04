@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Simula la recarga automática de lectura del ESP32 cada 5 segundos -->
+    <meta http-equiv="refresh" content="5">
+    <title>Telemetría Motor - ESP32</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <main class="contenedor">
+        <header class="encabezado">
+            <h1>Monitor de Motor Industrial</h1>
+            <p class="subtitulo">Nodo ESP32-S3 • Estado: <span class="badge-online">En línea</span></p>
+        </header>
+
+        <section class="panel-sensores">
+            
+            <!-- Tarjeta Temperatura -->
+            <article class="tarjeta tarjeta-temp">
+                <div class="tarjeta-cabecera">
+                    <span class="etiqueta">Temperatura</span>
+                    <span class="sensor-id">PT100 / NTC</span>
+                </div>
+                <div class="lectura">
+                    <span class="valor">64.8</span>
+                    <span class="unidad">°C</span>
+                </div>
+                <div class="barra-fondo">
+                    <div class="barra-progreso" style="width: 65%;"></div>
+                </div>
+                <p class="estado-texto">Rango óptimo (Máx: 85 °C)</p>
+            </article>
+
+            <!-- Tarjeta Vibraciones -->
+            <article class="tarjeta tarjeta-vib">
+                <div class="tarjeta-cabecera">
+                    <span class="etiqueta">Vibraciones</span>
+                    <span class="sensor-id">MPU6050</span>
+                </div>
+                <div class="lectura">
+                    <span class="valor">1.42</span>
+                    <span class="unidad">mm/s</span>
+                </div>
+                <div class="barra-fondo">
+                    <div class="barra-progreso" style="width: 32%;"></div>
+                </div>
+                <p class="estado-texto">Operación estable</p>
+            </article>
+
+            <!-- Tarjeta Humedad -->
+            <article class="tarjeta tarjeta-hum">
+                <div class="tarjeta-cabecera">
+                    <span class="etiqueta">Humedad Relativa</span>
+                    <span class="sensor-id">DHT22</span>
+                </div>
+                <div class="lectura">
+                    <span class="valor">48.5</span>
+                    <span class="unidad">%</span>
+                </div>
+                <div class="barra-fondo">
+                    <div class="barra-progreso" style="width: 48%;"></div>
+                </div>
+                <p class="estado-texto">Ambiente seco controlado</p>
+            </article>
+
+        </section>
+
+        <footer class="pie">
+            <p>Actualización automática cada 5s • IP Local: 192.168.1.105</p>
+        </footer>
+    </main>
+
+</body>
+</html>

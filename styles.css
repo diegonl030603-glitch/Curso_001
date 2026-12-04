@@ -1,0 +1,179 @@
+/* Variables de paleta pastel y tipografía */
+:root {
+    --bg-principal: #f7f9fc;
+    --bg-tarjeta: #ffffff;
+    --texto-oscuro: #334155;
+    --texto-suave: #64748b;
+    --borde-suave: #e2e8f0;
+
+    /* Colores Pastel por sensor */
+    --pastel-rosa: #ffd6e0;
+    --pastel-rosa-acento: #ff8fab;
+
+    --pastel-lila: #e2d9f3;
+    --pastel-lila-acento: #9d8df1;
+
+    --pastel-menta: #d8f3dc;
+    --pastel-menta-acento: #52b788;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-principal);
+    color: var(--texto-oscuro);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.contenedor {
+    width: 100%;
+    max-width: 920px;
+}
+
+/* Encabezado */
+.encabezado {
+    text-align: center;
+    margin-bottom: 36px;
+}
+
+.encabezado h1 {
+    font-size: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+}
+
+.subtitulo {
+    font-size: 0.95rem;
+    color: var(--texto-suave);
+}
+
+.badge-online {
+    background-color: var(--pastel-menta);
+    color: #2d6a4f;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-weight: 500;
+    font-size: 0.85rem;
+}
+
+/* Cuadrícula responsiva */
+.panel-sensores {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+}
+
+/* Diseño de Tarjetas */
+.tarjeta {
+    background-color: var(--bg-tarjeta);
+    border: 1px solid var(--borde-suave);
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 10px 25px -5px rgba(148, 163, 184, 0.12);
+    transition: transform 0.2s ease;
+}
+
+.tarjeta:hover {
+    transform: translateY(-3px);
+}
+
+.tarjeta-cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.etiqueta {
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--texto-oscuro);
+}
+
+.sensor-id {
+    font-size: 0.75rem;
+    color: var(--texto-suave);
+    background-color: var(--bg-principal);
+    padding: 4px 8px;
+    border-radius: 8px;
+}
+
+/* Lectura numérica */
+.lectura {
+    display: flex;
+    align-items: baseline;
+    margin-bottom: 18px;
+}
+
+.valor {
+    font-size: 2.75rem;
+    font-weight: 700;
+    letter-spacing: -1px;
+}
+
+.unidad {
+    font-size: 1.1rem;
+    color: var(--texto-suave);
+    margin-left: 6px;
+    font-weight: 500;
+}
+
+/* Barras de nivel visuales */
+.barra-fondo {
+    width: 100%;
+    height: 8px;
+    background-color: var(--bg-principal);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 14px;
+}
+
+.barra-progreso {
+    height: 100%;
+    border-radius: 10px;
+}
+
+/* Aplicación de colores pastel por tarjeta */
+.tarjeta-temp {
+    border-top: 5px solid var(--pastel-rosa-acento);
+}
+.tarjeta-temp .barra-progreso {
+    background-color: var(--pastel-rosa-acento);
+}
+
+.tarjeta-vib {
+    border-top: 5px solid var(--pastel-lila-acento);
+}
+.tarjeta-vib .barra-progreso {
+    background-color: var(--pastel-lila-acento);
+}
+
+.tarjeta-hum {
+    border-top: 5px solid var(--pastel-menta-acento);
+}
+.tarjeta-hum .barra-progreso {
+    background-color: var(--pastel-menta-acento);
+}
+
+.estado-texto {
+    font-size: 0.85rem;
+    color: var(--texto-suave);
+}
+
+/* Pie de página */
+.pie {
+    text-align: center;
+    margin-top: 36px;
+    font-size: 0.85rem;
+    color: var(--texto-suave);
+}
