@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemelo Digital 3D - ESP32</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .visor-wrapper {
+            position: relative;
+            width: 100%;
+            height: 450px;
+            background: linear-gradient(180deg, #eef2ff 0%, #e2e8f0 100%);
+            border: 1px solid var(--borde-suave);
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 12px 30px -8px rgba(148, 163, 184, 0.2);
+            margin-bottom: 20px;
+        }
+
+        #escena-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            cursor: grab;
+            touch-action: none;
+        }
+
+        #escena-canvas:active {
+            cursor: grabbing;
+        }
+
+        .hud-flotante {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            right: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            pointer-events: none;
+            gap: 12px;
+            flex-wrap: wrap;
+            z-index: 2;
+        }
+
+        .hud-caja {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--borde-suave);
+            border-radius: 14px;
+            padding: 12px 16px;
+            font-size: 0.84rem;
+            color: var(--texto-oscuro);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+        }
+
+        .hud-metricas {
+            display: flex;
+            gap: 16px;
+        }
+
+        .hud-dato strong {
+            display: block;
+            font-size: 1.05rem;
+            color: var(--texto-oscuro);
+        }
+
+        .hud-dato span {
+            font-size: 0.75rem;
+            color: var(--texto-suave);
+        }
+
+        .controles-3d {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        .btn-modelo {
+            padding: 10px 18px;
+            border-radius: 14px;
+            border: 1px solid var(--borde-suave);
+            background-color: var(--bg-tarjeta);
+            color: var(--texto-suave);
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-modelo:hover {
+            border-color: var(--pastel-lila-acento);
+            color: var(--texto-oscuro);
+        }
+
+        .btn-modelo.activo {
+            background-color: var(--pastel-lila);
+            border-color: var(--pastel-lila-acento);
+            color: var(--texto-oscuro);
+            font-weight: 600;
+        }
+
+        .instruccion-3d {
+            position: absolute;
+            bottom: 12px;
+            right: 16px;
+            background: rgba(255, 255, 255, 0.88);
+            padding: 4px 12px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            color: var(--texto-suave);
+            pointer-events: none;
+            z-index: 2;
+        }
+    </style>
+</head>
+<body>
+
+    <main class="contenedor">
+        <header class="encabezado">
+            <div class="barra-superior-acciones">
+                <a href="index.html" class="enlace-3d">&larr; Volver al Panel de Datos</a>
+                <time datetime="2026-12-04" class="fecha-encabezado">4 de diciembre de 2026</time>
+            </div>
+            <h1>Simulación 3D de Equipos</h1>
+            <p class="subtitulo">Renderizado 3D con perspectiva, sombreado y rotación libre en 360°</p>
+        </header>
+
+        <div class="controles-3d" role="tablist" aria-label="Seleccionar equipo">
+            <button type="button" class="btn-modelo activo" data-id="motor">Motor Principal (ESP32-S3)</button>
+            <button type="button" class="btn-modelo" data-id="bomba">Bomba Hidráulica (ESP32-WROOM)</button>
+            <button type="button" class="btn-modelo" data-id="compresor">Compresor Aire (ESP32-C3)</button>
+        </div>
+
+        <div class="visor-wrapper">
+            <div class="hud-flotante">
+                <div class="hud-caja">
+                    <strong id="hud-titulo">Motor Principal</strong>
+                    <div id="hud-nodo" style="font-size: 0.78rem; color: #64748b;">ESP32-S3-WROOM-1 • 192.168.1.105</div>
+                </div>
+                <div class="hud-caja hud-metricas">
+                    <div class="hud-dato">
+                        <span>Temperatura</span>
+                        <strong id="hud-temp">64.8 °C</strong>
+                    </div>
+                    <div class="hud-dato">
+                        <span>Vibración</span>
+                        <strong id="hud-vib">1.42 mm/s</strong>
+                    </div>
+                    <div class="hud-dato">
+                        <span>Humedad</span>
+                        <strong id="hud-hum">48.5 %</strong>
+                    </div>
+                </div>
+            </div>
+
+            <canvas id="escena-canvas"></canvas>
+            <div class="instruccion-3d">Arrastra en cualquier dirección para rotar en 3D • Rueda para zoom</div>
+        </div>
+
+        <footer class="pie">
+            <p>Motor 3D nativo sin dependencias externas • Vibración y giro sincronizados con los sensores</p>
+        </footer>
+    </main>
+
+    <script>
+        const dispositivos = {
+            motor: {
+                titulo: "Motor Principal",
+                nodo: "ESP32-S3-WROOM-1 • 192.168.1.105",
+                temp: "64.8 °C",
+                vib: "1.42 mm/s",
+                hum: "48.5 %",
+                amplitudVib: 0.012,
+                velocidadGiro: 0.14,
+                colorCuerpo: [157, 141, 241], // Lila pastel
+                colorAcento: [255, 143, 171]  // Rosa pastel
+            },
+            bomba: {
+                titulo: "Bomba Hidráulica",
+                nodo: "ESP32-WROOM-32 • 192.168.1.106",
+                temp: "41.2 °C",
+                vib: "2.15 mm/s",
+                hum: "67.0 %",
+                amplitudVib: 0.022,
+                velocidadGiro: 0.10,
+                colorCuerpo: [82, 183, 136],  // Menta pastel
+                colorAcento: [96, 165, 250]   // Azul pastel
+            },
+            compresor: {
+                titulo: "Compresor de Aire",
+                nodo: "ESP32-C3-Mini • 192.168.1.107",
+                temp: "79.4 °C",
+                vib: "3.85 mm/s",
+                hum: "34.2 %",
+                amplitudVib: 0.045,
+                velocidadGiro: 0.22,
+                colorCuerpo: [244, 162, 97],  // Durazno pastel
+                colorAcento: [255, 107, 107]  // Coral alerta
+            }
+        };
+
+        let idActual = "motor";
+        const canvas = document.getElementById("escena-canvas");
+        const ctx = canvas.getContext("2d");
+
+        let rotX = 0.42;
+        let rotY = -0.62;
+        let zoom = 1.0;
+        let arrastrando = false;
+        let lastX = 0;
+        let lastY = 0;
+
+        function redimensionar() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        redimensionar();
+        window.addEventListener("resize", redimensionar);
+
+        // Controles de cámara 3D (arrastrar en X e Y + rueda de zoom)
+        canvas.addEventListener("pointerdown", (e) => {
+            arrastrando = true;
+            lastX = e.clientX;
+            lastY = e.clientY;
+        });
+        window.addEventListener("pointerup", () => { arrastrando = false; });
+        window.addEventListener("pointermove", (e) => {
+            if (!arrastrando) return;
+            const dx = e.clientX - lastX;
+            const dy = e.clientY - lastY;
+            rotY += dx * 0.008;
+            rotX = Math.max(-1.2, Math.min(1.2, rotX + dy * 0.008));
+            lastX = e.clientX;
+            lastY = e.clientY;
+        });
+        canvas.addEventListener("wheel", (e) => {
+            e.preventDefault();
+            zoom = Math.max(0.65, Math.min(1.6, zoom - e.deltaY * 0.0008));
+        }, { passive: false });
+
+        // Selección de dispositivo
+        document.querySelectorAll(".btn-modelo").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                idActual = btn.dataset.id;
+                const d = dispositivos[idActual];
+                document.querySelectorAll(".btn-modelo").forEach((b) => {
+                    b.classList.toggle("activo", b.dataset.id === idActual);
+                });
+                document.getElementById("hud-titulo").textContent = d.titulo;
+                document.getElementById("hud-nodo").textContent = d.nodo;
+                document.getElementById("hud-temp").textContent = d.temp;
+                document.getElementById("hud-vib").textContent = d.vib;
+                document.getElementById("hud-hum").textContent = d.hum;
+            });
+        });
+
+        // Utilidades matemáticas 3D
+        function rotarPunto(p, ox, oy, oz) {
+            // Rotar alrededor de Y
+            let x1 = p[0] * Math.cos(oy) + p[2] * Math.sin(oy);
+            let z1 = -p[0] * Math.sin(oy) + p[2] * Math.cos(oy);
+            let y1 = p[1];
+
+            // Rotar alrededor de X
+            let y2 = y1 * Math.cos(ox) - z1 * Math.sin(ox);
+            let z2 = y1 * Math.sin(ox) + z1 * Math.cos(ox);
+            let x2 = x1;
+
+            // Rotar alrededor de Z (para piezas giratorias como ejes/volantes)
+            let x3 = x2 * Math.cos(oz) - y2 * Math.sin(oz);
+            let y3 = x2 * Math.sin(oz) + y2 * Math.cos(oz);
+            let z3 = z2;
+
+            return [x3, y3, z3];
+        }
+
+        function proyectar(p, cx, cy) {
+            const distanciaCamara = 6.2;
+            const fov = 460 * zoom;
+            const zCam = p[2] + distanciaCamara;
+            const factor = fov / Math.max(0.5, zCam);
+            return {
+                x: cx + p[0] * factor,
+                y: cy - p[1] * factor,
+                z: zCam
+            };
+        }
+
+        function sombreadoColor(rgb, normal, luzDir) {
+            const dot = Math.max(0, normal[0] * luzDir[0] + normal[1] * luzDir[1] + normal[2] * luzDir[2]);
+            const luz = 0.52 + dot * 0.48;
+            const r = Math.min(255, Math.round(rgb[0] * luz));
+            const g = Math.min(255, Math.round(rgb[1] * luz));
+            const b = Math.min(255, Math.round(rgb[2] * luz));
+            return `rgb(${r}, ${g}, ${b})`;
+        }
+
+        // Genera una caja 3D centrada en [cx, cy, cz] con dimensiones [sx, sy, sz]
+        function crearCaja(cx, cy, cz, sx, sy, sz, rgb, spinX = 0) {
+            const hx = sx / 2, hy = sy / 2, hz = sz / 2;
+            const v = [
+                [-hx, -hy, -hz], [hx, -hy, -hz], [hx, hy, -hz], [-hx, hy, -hz],
+                [-hx, -hy,  hz], [hx, -hy,  hz], [hx, hy,  hz], [-hx, hy,  hz]
+            ];
+            const caras = [
+                { idx: [4, 5, 6, 7], n: [0, 0, 1] },
+                { idx: [1, 0, 3, 2], n: [0, 0, -1] },
+                { idx: [5, 1, 2, 6], n: [1, 0, 0] },
+                { idx: [0, 4, 7, 3], n: [-1, 0, 0] },
+                { idx: [3, 7, 6, 2], n: [0, 1, 0] },
+                { idx: [0, 1, 5, 4], n: [0, -1, 0] }
+            ];
+
+            return caras.map((c) => {
+                const pts = c.idx.map((i) => {
+                    let px = v[i][0];
+                    let py = v[i][1];
+                    let pz = v[i][2];
+                    if (spinX !== 0) {
+                        const ny = py * Math.cos(spinX) - pz * Math.sin(spinX);
+                        const nz = py * Math.sin(spinX) + pz * Math.cos(spinX);
+                        py = ny;
+                        pz = nz;
+                    }
+                    return [px + cx, py + cy, pz + cz];
+                });
+                return { pts, n: c.n, rgb };
+            });
+        }
+
+        // Genera un prisma hexagonal / cilindro aproximado en 3D a lo largo del eje X
+        function crearCilindroX(cx, cy, cz, radio, largo, segmentos, rgb, giroX = 0) {
+            const poligonos = [];
+            const hl = largo / 2;
+            const anilloIzq = [];
+            const anilloDer = [];
+
+            for (let i = 0; i < segmentos; i++) {
+                const ang = (i / segmentos) * Math.PI * 2 + giroX;
+                const py = Math.cos(ang) * radio;
+                const pz = Math.sin(ang) * radio;
+                anilloIzq.push([cx - hl, cy + py, cz + pz]);
+                anilloDer.push([cx + hl, cy + py, cz + pz]);
+            }
+
+            for (let i = 0; i < segmentos; i++) {
+                const sig = (i + 1) % segmentos;
+                const angMid = ((i + 0.5) / segmentos) * Math.PI * 2 + giroX;
+                const n = [0, Math.cos(angMid), Math.sin(angMid)];
+                poligonos.push({
+                    pts: [anilloIzq[i], anilloDer[i], anilloDer[sig], anilloIzq[sig]],
+                    n,
+                    rgb
+                });
+            }
+
+            poligonos.push({ pts: [...anilloIzq].reverse(), n: [-1, 0, 0], rgb });
+            poligonos.push({ pts: anilloDer, n: [1, 0, 0], rgb });
+            return poligonos;
+        }
+
+        function obtenerGeometria(tipo, tiempo, d) {
+            let polys = [];
+            const grisOscuro = [71, 85, 105];
+            const metalClaro = [215, 224, 235];
+            const giro = tiempo * d.velocidadGiro * 12;
+
+            // Bancada base 3D
+            polys = polys.concat(crearCaja(0, -0.95, 0, 2.7, 0.22, 1.55, grisOscuro));
+
+            if (tipo === "motor") {
+                polys = polys.concat(crearCilindroX(-0.05, 0.05, 0, 0.82, 1.85, 22, d.colorCuerpo));
+                for (let x = -0.65; x <= 0.65; x += 0.26) {
+                    polys = polys.concat(crearCilindroX(x, 0.05, 0, 0.89, 0.06, 22, d.colorAcento));
+                }
+                // Caja superior ESP32-S3
+                polys = polys.concat(crearCaja(-0.05, 0.96, 0, 0.62, 0.34, 0.62, metalClaro));
+                // Eje y polea giratoria en 3D
+                polys = polys.concat(crearCilindroX(1.15, 0.05, 0, 0.15, 1.15, 14, metalClaro, giro));
+                polys = polys.concat(crearCaja(1.55, 0.05, 0, 0.22, 0.72, 0.72, d.colorAcento, giro));
+            } else if (tipo === "bomba") {
+                polys = polys.concat(crearCilindroX(-0.6, 0.02, 0, 0.64, 1.25, 20, metalClaro));
+                polys = polys.concat(crearCilindroX(0.45, 0.05, 0, 0.92, 0.55, 24, d.colorCuerpo));
+                polys = polys.concat(crearCaja(0.45, 1.05, 0.25, 0.36, 0.52, 0.36, d.colorAcento));
+                polys = polys.concat(crearCaja(1.05, 0.05, 0, 0.55, 0.38, 0.38, d.colorAcento));
+                polys = polys.concat(crearCaja(0.08, 0.05, 0, 0.24, 0.55, 0.55, d.colorAcento, giro));
+            } else {
+                // Compresor: tanque 3D + pistón con movimiento alternativo + volante giratorio
+                polys = polys.concat(crearCilindroX(0, -0.32, 0, 0.58, 2.35, 22, d.colorCuerpo));
+                polys = polys.concat(crearCaja(-0.35, 0.52, 0, 0.78, 0.55, 0.68, metalClaro));
+                const offsetPiston = Math.sin(tiempo * 8) * 0.14;
+                polys = polys.concat(crearCaja(-0.35, 1.02 + offsetPiston, 0, 0.48, 0.52, 0.48, d.colorAcento));
+                polys = polys.concat(crearCaja(0.28, 0.52, 0, 0.16, 0.85, 0.85, d.colorAcento, giro));
+            }
+
+            return polys;
+        }
+
+        const luzDir = (() => {
+            const v = [0.55, 0.72, 0.42];
+            const len = Math.hypot(...v);
+            return v.map((n) => n / len);
+        })();
+
+        let reloj = 0;
+        function renderizar() {
+            requestAnimationFrame(renderizar);
+            reloj += 0.016;
+
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const w = rect.width;
+            const h = rect.height;
+            ctx.clearRect(0, 0, w, h);
+
+            const d = dispositivos[idActual];
+            const vibX = Math.sin(reloj * 28) * d.amplitudVib;
+            const vibY = Math.cos(reloj * 34) * (d.amplitudVib * 0.7);
+            const cx = w / 2;
+            const cy = h / 2 + 22;
+
+            // Dibujar piso 3D en perspectiva
+            ctx.strokeStyle = "rgba(148, 163, 184, 0.28)";
+            ctx.lineWidth = 1;
+            const step = 0.7;
+            for (let i = -5; i <= 5; i++) {
+                const pA = proyectar(rotarPunto([i * step, -1.12, -5 * step], rotX, rotY, 0), cx, cy);
+                const pB = proyectar(rotarPunto([i * step, -1.12,  5 * step], rotX, rotY, 0), cx, cy);
+                ctx.beginPath();
+                ctx.moveTo(pA.x, pA.y);
+                ctx.lineTo(pB.x, pB.y);
+                ctx.stroke();
+
+                const pC = proyectar(rotarPunto([-5 * step, -1.12, i * step], rotX, rotY, 0), cx, cy);
+                const pD = proyectar(rotarPunto([ 5 * step, -1.12, i * step], rotX, rotY, 0), cx, cy);
+                ctx.beginPath();
+                ctx.moveTo(pC.x, pC.y);
+                ctx.lineTo(pD.x, pD.y);
+                ctx.stroke();
+            }
+
+            const polys = obtenerGeometria(idActual, reloj, d);
+            const carasProyectadas = [];
+
+            for (const poly of polys) {
+                const ptsRot = poly.pts.map((pt) => rotarPunto([pt[0] + vibX, pt[1] + vibY, pt[2]], rotX, rotY, 0));
+                const nRot = rotarPunto(poly.n, rotX, rotY, 0);
+
+                // Back-face culling simple para caras cerradas
+                const vCam = [0, 0, 1];
+                const vis = nRot[0] * vCam[0] + nRot[1] * vCam[1] + nRot[2] * vCam[2];
+                if (vis <= -0.15) continue;
+
+                const proj = ptsRot.map((pt) => proyectar(pt, cx, cy));
+                const zAvg = proj.reduce((acc, p) => acc + p.z, 0) / proj.length;
+
+                carasProyectadas.push({
+                    proj,
+                    zAvg,
+                    fill: sombreadoColor(poly.rgb, nRot, luzDir)
+                });
+            }
+
+            // Ordenar de más lejano a más cercano
+            carasProyectadas.sort((a, b) => b.zAvg - a.zAvg);
+
+            for (const cara of carasProyectadas) {
+                ctx.beginPath();
+                ctx.moveTo(cara.proj[0].x, cara.proj[0].y);
+                for (let i = 1; i < cara.proj.length; i++) {
+                    ctx.lineTo(cara.proj[i].x, cara.proj[i].y);
+                }
+                ctx.closePath();
+                ctx.fillStyle = cara.fill;
+                ctx.fill();
+                ctx.strokeStyle = "rgba(30, 41, 59, 0.14)";
+                ctx.lineWidth = 0.8;
+                ctx.stroke();
+            }
+        }
+
+        renderizar();
+    </script>
+</body>
+</html>

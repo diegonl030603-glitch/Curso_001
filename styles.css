@@ -6,7 +6,7 @@
     --texto-suave: #64748b;
     --borde-suave: #e2e8f0;
 
-    /* Colores Pastel por sensor */
+    /* Colores Pastel por sensor y estado */
     --pastel-rosa: #ffd6e0;
     --pastel-rosa-acento: #ff8fab;
 
@@ -15,6 +15,13 @@
 
     --pastel-menta: #d8f3dc;
     --pastel-menta-acento: #52b788;
+
+    --pastel-durazno: #ffe5d9;
+    --pastel-durazno-acento: #f4a261;
+
+    --pastel-cielo: #d8e2dc;
+    --pastel-azul: #dbeafe;
+    --pastel-azul-acento: #60a5fa;
 }
 
 * {
@@ -31,7 +38,7 @@ body {
     justify-content: center;
     align-items: center;
     min-height: 100vh;
-    padding: 20px;
+    padding: 24px 20px;
 }
 
 .contenedor {
@@ -42,14 +49,51 @@ body {
 /* Encabezado */
 .encabezado {
     text-align: center;
-    margin-bottom: 36px;
+    margin-bottom: 28px;
+}
+
+.barra-superior-acciones {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.fecha-encabezado {
+    display: inline-block;
+    font-size: 0.85rem;
+    color: var(--texto-suave);
+    background-color: var(--pastel-lila);
+    padding: 5px 14px;
+    border-radius: 14px;
+    font-weight: 500;
+}
+
+.enlace-3d {
+    display: inline-block;
+    font-size: 0.85rem;
+    text-decoration: none;
+    color: #1e40af;
+    background-color: var(--pastel-azul);
+    border: 1px solid #bfdbfe;
+    padding: 5px 14px;
+    border-radius: 14px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.enlace-3d:hover {
+    background-color: #bfdbfe;
+    transform: translateY(-1px);
 }
 
 .encabezado h1 {
     font-size: 1.75rem;
     font-weight: 600;
     letter-spacing: -0.5px;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
 }
 
 .subtitulo {
@@ -57,13 +101,121 @@ body {
     color: var(--texto-suave);
 }
 
+/* Ocultar inputs radio nativos */
+.radio-oculto {
+    display: none;
+}
+
+/* Barra de selección de dispositivos (Tabs) */
+.selector-dispositivos {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 28px;
+}
+
+.boton-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background-color: var(--bg-tarjeta);
+    border: 1px solid var(--borde-suave);
+    border-radius: 14px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--texto-suave);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    user-select: none;
+}
+
+.boton-tab:hover {
+    border-color: var(--pastel-lila-acento);
+    color: var(--texto-oscuro);
+}
+
+.indicador-estado {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.indicador-estado.online {
+    background-color: var(--pastel-menta-acento);
+}
+
+.indicador-estado.alerta {
+    background-color: var(--pastel-durazno-acento);
+}
+
+/* Estado activo de cada pestaña */
+#tab-disp1:checked ~ .selector-dispositivos label[for="tab-disp1"],
+#tab-disp2:checked ~ .selector-dispositivos label[for="tab-disp2"],
+#tab-disp3:checked ~ .selector-dispositivos label[for="tab-disp3"] {
+    background-color: var(--pastel-lila);
+    border-color: var(--pastel-lila-acento);
+    color: var(--texto-oscuro);
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(157, 141, 241, 0.18);
+}
+
+/* Control de visibilidad de secciones sin JavaScript */
+.vista-dispositivo {
+    display: none;
+    animation: aparecer 0.25s ease;
+}
+
+#tab-disp1:checked ~ #vista-disp1,
+#tab-disp2:checked ~ #vista-disp2,
+#tab-disp3:checked ~ #vista-disp3 {
+    display: block;
+}
+
+@keyframes aparecer {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Sub-barra con detalles técnicos del ESP32 seleccionado */
+.info-nodo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    background-color: var(--bg-tarjeta);
+    border: 1px solid var(--borde-suave);
+    padding: 12px 20px;
+    border-radius: 14px;
+    margin-bottom: 20px;
+    font-size: 0.88rem;
+    color: var(--texto-suave);
+}
+
 .badge-online {
     background-color: var(--pastel-menta);
     color: #2d6a4f;
-    padding: 3px 10px;
+    padding: 4px 12px;
     border-radius: 12px;
     font-weight: 500;
-    font-size: 0.85rem;
+    font-size: 0.82rem;
+}
+
+.badge-alerta {
+    background-color: var(--pastel-durazno);
+    color: #9c4221;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-weight: 500;
+    font-size: 0.82rem;
 }
 
 /* Cuadrícula responsiva */

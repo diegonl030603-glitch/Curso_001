@@ -3,73 +3,224 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- Simula la recarga automática de lectura del ESP32 cada 5 segundos -->
-    <meta http-equiv="refresh" content="5">
-    <title>Telemetría Motor - ESP32</title>
+    <title>Telemetría Industrial - ESP32</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
     <main class="contenedor">
         <header class="encabezado">
-            <h1>Monitor de Motor Industrial</h1>
-            <p class="subtitulo">Nodo ESP32-S3 • Estado: <span class="badge-online">En línea</span></p>
+            <div class="barra-superior-acciones">
+                <time datetime="2026-12-04" class="fecha-encabezado">4 de diciembre de 2026</time>
+                <a href="vista3d.html" class="enlace-3d">Ver Simulación 3D &rarr;</a>
+            </div>
+            <h1>Monitor de Telemetría Industrial</h1>
+            <p class="subtitulo">Selecciona un nodo ESP32 para visualizar sus sensores</p>
         </header>
 
-        <section class="panel-sensores">
-            
-            <!-- Tarjeta Temperatura -->
-            <article class="tarjeta tarjeta-temp">
-                <div class="tarjeta-cabecera">
-                    <span class="etiqueta">Temperatura</span>
-                    <span class="sensor-id">PT100 / NTC</span>
-                </div>
-                <div class="lectura">
-                    <span class="valor">64.8</span>
-                    <span class="unidad">°C</span>
-                </div>
-                <div class="barra-fondo">
-                    <div class="barra-progreso" style="width: 65%;"></div>
-                </div>
-                <p class="estado-texto">Rango óptimo (Máx: 85 °C)</p>
-            </article>
+        <!-- Controles nativos en HTML puro para cambiar de dispositivo sin JS -->
+        <input type="radio" name="dispositivo" id="tab-disp1" class="radio-oculto" checked>
+        <input type="radio" name="dispositivo" id="tab-disp2" class="radio-oculto">
+        <input type="radio" name="dispositivo" id="tab-disp3" class="radio-oculto">
 
-            <!-- Tarjeta Vibraciones -->
-            <article class="tarjeta tarjeta-vib">
-                <div class="tarjeta-cabecera">
-                    <span class="etiqueta">Vibraciones</span>
-                    <span class="sensor-id">MPU6050</span>
-                </div>
-                <div class="lectura">
-                    <span class="valor">1.42</span>
-                    <span class="unidad">mm/s</span>
-                </div>
-                <div class="barra-fondo">
-                    <div class="barra-progreso" style="width: 32%;"></div>
-                </div>
-                <p class="estado-texto">Operación estable</p>
-            </article>
+        <!-- Barra de selección de dispositivos -->
+        <nav class="selector-dispositivos" aria-label="Selector de dispositivos ESP32">
+            <label for="tab-disp1" class="boton-tab">
+                <span class="indicador-estado online"></span>
+                Motor Principal
+            </label>
+            <label for="tab-disp2" class="boton-tab">
+                <span class="indicador-estado online"></span>
+                Bomba Hidráulica
+            </label>
+            <label for="tab-disp3" class="boton-tab">
+                <span class="indicador-estado alerta"></span>
+                Compresor Aire
+            </label>
+        </nav>
 
-            <!-- Tarjeta Humedad -->
-            <article class="tarjeta tarjeta-hum">
-                <div class="tarjeta-cabecera">
-                    <span class="etiqueta">Humedad Relativa</span>
-                    <span class="sensor-id">DHT22</span>
-                </div>
-                <div class="lectura">
-                    <span class="valor">48.5</span>
-                    <span class="unidad">%</span>
-                </div>
-                <div class="barra-fondo">
-                    <div class="barra-progreso" style="width: 48%;"></div>
-                </div>
-                <p class="estado-texto">Ambiente seco controlado</p>
-            </article>
+        <!-- ========================================== -->
+        <!-- SECCIÓN 1: MOTOR PRINCIPAL (ESP32-S3)      -->
+        <!-- ========================================== -->
+        <section class="vista-dispositivo" id="vista-disp1">
+            <div class="info-nodo">
+                <span>Nodo: <strong>ESP32-S3-WROOM-1</strong></span>
+                <span class="badge-online">En línea • 192.168.1.105</span>
+            </div>
 
+            <div class="panel-sensores">
+                <!-- Temperatura -->
+                <article class="tarjeta tarjeta-temp">
+                    <div class="tarjeta-cabecera">
+                        <span class="etiqueta">Temperatura</span>
+                        <span class="sensor-id">PT100 / NTC</span>
+                    </div>
+                    <div class="lectura">
+                        <span class="valor">64.8</span>
+                        <span class="unidad">°C</span>
+                    </div>
+                    <div class="barra-fondo">
+                        <div class="barra-progreso" style="width: 65%;"></div>
+                    </div>
+                    <p class="estado-texto">Rango óptimo (Máx: 85 °C)</p>
+                </article>
+
+                <!-- Vibraciones -->
+                <article class="tarjeta tarjeta-vib">
+                    <div class="tarjeta-cabecera">
+                        <span class="etiqueta">Vibraciones</span>
+                        <span class="sensor-id">MPU6050</span>
+                    </div>
+                    <div class="lectura">
+                        <span class="valor">1.42</span>
+                        <span class="unidad">mm/s</span>
+                    </div>
+                    <div class="barra-fondo">
+                        <div class="barra-progreso" style="width: 32%;"></div>
+                    </div>
+                    <p class="estado-texto">Operación estable</p>
+                </article>
+
+                <!-- Humedad -->
+                <article class="tarjeta tarjeta-hum">
+                    <div class="tarjeta-cabecera">
+                        <span class="etiqueta">Humedad Relativa</span>
+                        <span class="sensor-id">DHT22</span>
+                    </div>
+                    <div class="lectura">
+                        <span class="valor">48.5</span>
+                        <span class="unidad">%</span>
+                    </div>
+                    <div class="barra-fondo">
+                        <div class="barra-progreso" style="width: 48%;"></div>
+                    </div>
+                    <p class="estado-texto">Ambiente seco controlado</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SECCIÓN 2: BOMBA HIDRÁULICA (ESP32-WROOM)  -->
+        <!-- ========================================== -->
+        <section class="vista-dispositivo" id="vista-disp2">
+            <div class="info-nodo">
+                <span>Nodo: <strong>ESP32-WROOM-32</strong></span>
+                <span class="badge-online">En línea • 192.168.1.106</span>
+            </div>
+
+            <div class="panel-sensores">
+                <!-- Temperatura -->
+                <article class="tarjeta tarjeta-temp">
+                    <div class="tarjeta-cabecera">
+                        <span class="etiqueta">Temperatura</span>
+                        <span class="sensor-id">DS18B20</span>
+                    </div>
+                    <div class="lectura">
+                        <span class="valor">41.2</span>
+                        <span class="unidad">°C</span>
+                    </div>
+                    <div class="barra-fondo">
+                        <div class="barra-progreso" style="width: 41%;"></div>
+                    </div>
+                    <p class="estado-texto">Temperatura baja normal</p>
+                </article>
+
+                <!-- Vibraciones -->
+                <article class="tarjeta tarjeta-vib">
+                    <div class="tarjeta-cabecera">
+                        <span class="etiqueta">Vibraciones</span>
+                        <span class="sensor-id">ADXL345</span>
+                    </div>
+                    <div class="lectura">
+                        <span class="valor">2.15</span>
+                        <span class="unidad">mm/s</span>
+                    </div>
+                    <div class="barra-fondo">
+                        <div class="barra-progreso" style="width: 50%;"></div>
+                    </div>
+                    <p class="estado-texto">Flujo hidráulico constante</p>
+                </article>
+
+                <!-- Humedad -->
+                <article class="tarjeta tarjeta-hum">
+                    <div class="tarjeta-cabecera">
+                        <span class="etiqueta">Humedad Relativa</span>
+                        <span class="sensor-id">BME280</span>
+                    </div>
+                    <div class="lectura">
+                        <span class="valor">67.0</span>
+                        <span class="unidad">%</span>
+                    </div>
+                    <div class="barra-fondo">
+                        <div class="barra-progreso" style="width: 67%;"></div>
+                    </div>
+                    <p class="estado-texto">Zona húmeda (Sin condensación)</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SECCIÓN 3: COMPRESOR AIRE (ESP32-C3)       -->
+        <!-- ========================================== -->
+        <section class="vista-dispositivo" id="vista-disp3">
+            <div class="info-nodo">
+                <span>Nodo: <strong>ESP32-C3-Mini</strong></span>
+                <span class="badge-alerta">Carga Alta • 192.168.1.107</span>
+            </div>
+
+            <div class="panel-sensores">
+                <!-- Temperatura -->
+                <article class="tarjeta tarjeta-temp">
+                    <div class="tarjeta-cabecera">
+                        <span class="etiqueta">Temperatura</span>
+                        <span class="sensor-id">MAX6675</span>
+                    </div>
+                    <div class="lectura">
+                        <span class="valor">79.4</span>
+                        <span class="unidad">°C</span>
+                    </div>
+                    <div class="barra-fondo">
+                        <div class="barra-progreso" style="width: 82%;"></div>
+                    </div>
+                    <p class="estado-texto">Cerca del umbral térmico (85 °C)</p>
+                </article>
+
+                <!-- Vibraciones -->
+                <article class="tarjeta tarjeta-vib">
+                    <div class="tarjeta-cabecera">
+                        <span class="etiqueta">Vibraciones</span>
+                        <span class="sensor-id">MPU6050</span>
+                    </div>
+                    <div class="lectura">
+                        <span class="valor">3.85</span>
+                        <span class="unidad">mm/s</span>
+                    </div>
+                    <div class="barra-fondo">
+                        <div class="barra-progreso" style="width: 78%;"></div>
+                    </div>
+                    <p class="estado-texto">Compresión activa a 110 PSI</p>
+                </article>
+
+                <!-- Humedad -->
+                <article class="tarjeta tarjeta-hum">
+                    <div class="tarjeta-cabecera">
+                        <span class="etiqueta">Humedad Relativa</span>
+                        <span class="sensor-id">SHT31</span>
+                    </div>
+                    <div class="lectura">
+                        <span class="valor">34.2</span>
+                        <span class="unidad">%</span>
+                    </div>
+                    <div class="barra-fondo">
+                        <div class="barra-progreso" style="width: 34%;"></div>
+                    </div>
+                    <p class="estado-texto">Secador de línea operando</p>
+                </article>
+            </div>
         </section>
 
         <footer class="pie">
-            <p>Actualización automática cada 5s • IP Local: 192.168.1.105</p>
+            <p>Selección persistente en sesión • Red Local Industrial</p>
         </footer>
     </main>
 
